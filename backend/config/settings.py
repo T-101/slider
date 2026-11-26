@@ -55,7 +55,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     # packages
     'django_extensions',
-    'django_simple_plausible',
+    'django_analytics_tags',
     'rest_framework',
     'rest_framework.authtoken',
     'solo',
@@ -168,5 +168,8 @@ STATIC_ROOT = env('STATIC_ROOT')
 MEDIA_URL = env('MEDIA_URL')
 MEDIA_ROOT = env('MEDIA_ROOT')
 
-PLAUSIBLE_SITES = env.str("PLAUSIBLE_SITES", None)
-PLAUSIBLE_SCRIPT_URL = env.str("PLAUSIBLE_SCRIPT_URL", None)
+ANALYTICS = {
+    "PROVIDER": env.str("ANALYTICS_PROVIDER", ""),
+    "DOMAIN_ID": env.str("ANALYTICS_DOMAIN_ID", ""),
+    "SCRIPT_URL": env.str("ANALYTICS_SCRIPT_URL", ""),
+}

@@ -1,4 +1,4 @@
-<!DOCTYPE html>{% load static i18n plausible %}
+<!DOCTYPE html>{% load static i18n django_analytics_tags %}
 <html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
@@ -65,9 +65,7 @@
     {% endblock %}
 </div>
 
-{% if not settings.offline %}
-{% plausible %}
-{% endif %}
+{% django_analytics_tags %}
 
 </body>
 </html>

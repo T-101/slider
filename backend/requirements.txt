@@ -2,7 +2,7 @@ Django==5.2.18
 django-debug-toolbar==5.2.0
 django-environ==0.14.0
 django-extensions==4.1
-django_simple_plausible==0.0.5
+django-analytics-tags==0.1.0
 django-solo==2.5.1
 djangorestframework==3.18.3
 gunicorn==26.2.0
