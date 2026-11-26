@@ -5,5 +5,6 @@ media/
 *.pyc
 *.mo
 *.json
+backend/static/
 
 docker-compose.override.yml
