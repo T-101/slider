@@ -88,3 +88,12 @@ msgstr "Näytä"
 #: slider/templates/slider/admin.html:90
 msgid "Hide"
 msgstr "Piilota"
+
+msgid "Theme: Auto"
+msgstr "Teema: Automaattinen"
+
+msgid "Theme: Light"
+msgstr "Teema: Vaalea"
+
+msgid "Theme: Dark"
+msgstr "Teema: Tumma"

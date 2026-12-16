@@ -1,7 +1,8 @@
 <!DOCTYPE html>{% load static i18n django_analytics_tags %}
-<html lang="en" data-bs-theme="dark">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
+    <script src="{% static 'theme.js' %}"></script>
     {% block title %}
     <title>{{ settings.title }}</title>
     <meta property="og:title" content='{{ settings.title }}'/>
@@ -30,7 +31,16 @@
 <nav class="navbar navbar-custom navbar-expand-md navbar-dark bg-primary">
     <div class="container-fluid">
         <a class="navbar-brand" href="{% url 'slider:index' %}">{{ settings.title }}</a>
-        <ul class="navbar-nav ms-auto me-2">
+        <ul class="navbar-nav flex-row align-items-center gap-2 ms-auto me-2">
+            <li class="nav-item">
+                <button type="button" id="theme-toggle" class="nav-link px-2 fs-5 lh-1"
+                        aria-label="{% translate 'Theme: Auto' %}"
+                        data-label-auto="{% translate 'Theme: Auto' %}"
+                        data-label-light="{% translate 'Theme: Light' %}"
+                        data-label-dark="{% translate 'Theme: Dark' %}">
+                    <span aria-hidden="true">◐</span>
+                </button>
+            </li>
             <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button"
                    aria-haspopup="true" aria-expanded="false">
@@ -39,15 +49,15 @@
                     <img src="{% static image_static %}" alt="" class="flag"/>
                     {% endwith %}
                 </a>
-                <div class="dropdown-menu dropdown-menu-end">
+                <div class="dropdown-menu dropdown-menu-end position-absolute">
                     <div class="dropdown-item">
-                        <a class="text-white" href="{% url 'slider:set-language' 'fi' %}">
+                        <a class="text-body" href="{% url 'slider:set-language' 'fi' %}">
                             <img src="{% static 'images/fi.svg' %}" alt="" class="flag flag-margin"/>
                             Suomi
                         </a>
                     </div>
                     <div class="dropdown-item">
-                        <a class="text-white" href="{% url 'slider:set-language' 'en' %}">
+                        <a class="text-body" href="{% url 'slider:set-language' 'en' %}">
                             <img src="{% static 'images/en.svg' %}" alt="" class="flag flag-margin"/>
                             English
                         </a>
