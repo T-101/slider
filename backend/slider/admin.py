@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.utils.safestring import mark_safe
+from django.utils.html import format_html
 from solo.admin import SingletonModelAdmin
 
 from .models import Picture, Settings
@@ -12,7 +12,7 @@ class SettingsAdmin(SingletonModelAdmin):
 
 @admin.register(Picture)
 class PictureAdmin(admin.ModelAdmin):
-    list_display = ['id', 'author', 'list_preview', 'visible', 'created']
+    list_display = ['id', 'author', 'image_preview', 'visible', 'created']
     date_hierarchy = 'created'
     list_filter = ['created', 'visible']
     list_editable = ["visible"]
@@ -20,15 +20,8 @@ class PictureAdmin(admin.ModelAdmin):
 
     readonly_fields = ['image_preview']
 
-    def list_preview(self, obj):
-        try:
-            return mark_safe(f'<img src="{obj.file.url}" width="100" />')
-        except ValueError:
-            return ""
-
-    list_preview.short_description = 'Picture'
-
+    @admin.display(description='Picture')
     def image_preview(self, obj):
-        return mark_safe(f'<img src="{obj.file.url}" width="100" />')
-
-    image_preview.short_description = 'Picture'
+        if obj.file:
+            return format_html('<img src="{}" width="100" />', obj.file.url)
+        return ''

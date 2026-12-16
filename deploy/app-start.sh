@@ -4,9 +4,7 @@ set -eu
 if [ -z "${SECRET_KEY:-}" ]; then
     key_file=/app/.slider-secret
     if [ ! -s "$key_file" ]; then
-        umask 077
-        python -c 'import secrets; print(secrets.token_urlsafe(64))' > "$key_file"
-        umask 022
+        (umask 077; python -c 'import secrets; print(secrets.token_urlsafe(64))' > "$key_file")
     fi
     export SECRET_KEY="$(cat "$key_file")"
 fi

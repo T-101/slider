@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-04 13:07+0300\n"
+"POT-Creation-Date: 2026-12-16 18:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,11 +18,110 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: slider/templates/slider/index.html:33
+#: slider/templates/slider/admin.html:103
+msgid "Picture Admin"
+msgstr "Kuvien hallinta"
+
+#: slider/templates/slider/admin.html:109
+msgid "Uploads enabled"
+msgstr "Kuvien lataus käytössä"
+
+#: slider/templates/slider/admin.html:115
+msgid "Picture visibility"
+msgstr "Kuvien näkyvyys"
+
+#: slider/templates/slider/admin.html:117
+msgid "Hidden"
+msgstr "Piilotetut"
+
+#: slider/templates/slider/admin.html:119
+msgid "Visible"
+msgstr "Näkyvät"
+
+#: slider/templates/slider/admin.html:123
+#: slider/templates/slider/admin.html:124
+msgid "Sort pictures"
+msgstr "Lajittele kuvat"
+
+#: slider/templates/slider/admin.html:129
+msgid "Author, A to Z"
+msgstr "Kuvan lataaja, A–Ö"
+
+#: slider/templates/slider/admin.html:132
+msgid "Author, Z to A"
+msgstr "Kuvan lataaja, Ö–A"
+
+#: slider/templates/slider/admin.html:135
+msgid "Upload time, oldest first"
+msgstr "Latausaika, vanhimmat ensin"
+
+#: slider/templates/slider/admin.html:138
+msgid "Upload time, newest first"
+msgstr "Latausaika, uusimmat ensin"
+
+#: slider/templates/slider/admin.html:148
+msgid "No pictures."
+msgstr "Ei kuvia."
+
+#: slider/templates/slider/admin.html:197
+msgid "Show"
+msgstr "Näytä"
+
+#: slider/templates/slider/admin.html:197
+msgid "Hide"
+msgstr "Piilota"
+
+#: slider/templates/slider/admin.html:198
+#: slider/templates/slider/picture_bulk_controls.html:6
+msgid "Show selected"
+msgstr "Näytä valitut"
+
+#: slider/templates/slider/admin.html:198
+msgid "Hide selected"
+msgstr "Piilota valitut"
+
+#: slider/templates/slider/admin.html:199
+msgid "Select picture"
+msgstr "Valitse kuva"
+
+#: slider/templates/slider/admin.html:200
+msgid "Some pictures could not be updated. Try again."
+msgstr "Kaikkien kuvien päivittäminen ei onnistunut. Yritä uudelleen."
+
+#: slider/templates/slider/admin.html:201
+msgid "Pictures could not be loaded. Try again."
+msgstr "Kuvien lataaminen ei onnistunut. Yritä uudelleen."
+
+#: slider/templates/slider/admin.html:202
+msgid "Small"
+msgstr "Pieni"
+
+#: slider/templates/slider/admin.html:203
+#: slider/templates/slider/picture_bulk_controls.html:15
+msgid "Medium"
+msgstr "Keskikokoinen"
+
+#: slider/templates/slider/admin.html:204
+msgid "Large"
+msgstr "Suuri"
+
+#: slider/templates/slider/base.html:37 slider/templates/slider/base.html:38
+msgid "Theme: Auto"
+msgstr "Teema: Automaattinen"
+
+#: slider/templates/slider/base.html:39
+msgid "Theme: Light"
+msgstr "Teema: Vaalea"
+
+#: slider/templates/slider/base.html:40
+msgid "Theme: Dark"
+msgstr "Teema: Tumma"
+
+#: slider/templates/slider/index.html:31
 msgid "Image upload disabled"
 msgstr "Kuvien lataus pois käytöstä"
 
-#: slider/templates/slider/index.html:37
+#: slider/templates/slider/index.html:35
 msgid ""
 "\n"
 "            Your name in the field below is required to enable uploading.\n"
@@ -33,67 +132,59 @@ msgstr ""
 "Nimesi tarvitaan jotta kuvien lataaminen on mahdollista. Se näkyy kuvan "
 "alalaidassa."
 
-#: slider/templates/slider/index.html:45 slider/templates/slider/index.html:46
+#: slider/templates/slider/index.html:43 slider/templates/slider/index.html:44
 msgid "Author of images"
 msgstr "Kuvan lataaja"
 
-#: slider/templates/slider/index.html:48
+#: slider/templates/slider/index.html:46
 msgid "Or enter a single dot if you don't care."
 msgstr "Tai anna nimeksi pelkkä piste jos et halua nimeä näkyviin."
 
-#: slider/templates/slider/index.html:58
+#: slider/templates/slider/index.html:56
 msgid "Drop pictures here."
 msgstr "Pudota kuvasti tähän."
 
-#: slider/templates/slider/index.html:59
+#: slider/templates/slider/index.html:57
 msgid "Or click to choose from device."
 msgstr "Tai klikkaa ja valitse kuva(t) itse."
 
-#: slider/templates/slider/index.html:62
+#: slider/templates/slider/index.html:60
 msgid "Upload will start automatically."
 msgstr "Lataus alkaa automaattisesti."
 
-#: slider/templates/slider/index.html:76
+#: slider/templates/slider/index.html:74
 msgid "Upload complete"
 msgstr "Lataus valmis"
 
-#: slider/templates/slider/admin.html:22
-msgid "Picture Admin"
-msgstr "Kuvien hallinta"
+#: slider/templates/slider/picture_bulk_controls.html:6
+msgid "Select all"
+msgstr "Valitse kaikki"
 
-#: slider/templates/slider/admin.html:28
-msgid "Uploads enabled"
-msgstr "Kuvien lataus käytössä"
+#: slider/templates/slider/picture_bulk_controls.html:9
+msgid "Deselect all"
+msgstr "Poista kaikki valinnat"
 
-#: slider/templates/slider/admin.html:33
-msgid "Picture visibility"
-msgstr "Kuvien näkyvyys"
+#: slider/templates/slider/picture_bulk_controls.html:13
+msgid "Card size"
+msgstr "Kortin koko"
 
-#: slider/templates/slider/admin.html:35
-msgid "Hidden"
-msgstr "Piilotetut"
+msgid "Uploads"
+msgstr "Kuvien lataus"
 
-#: slider/templates/slider/admin.html:37
-msgid "Visible"
-msgstr "Näkyvät"
+msgid "Close"
+msgstr "Sulje"
 
-#: slider/templates/slider/admin.html:41
-msgid "No pictures."
-msgstr "Ei kuvia."
+msgid "Image uploads are enabled."
+msgstr "Kuvien lataus on käytössä."
 
-#: slider/templates/slider/admin.html:90
-msgid "Show"
-msgstr "Näytä"
+msgid "Image uploads are disabled."
+msgstr "Kuvien lataus on pois käytöstä."
 
-#: slider/templates/slider/admin.html:90
-msgid "Hide"
-msgstr "Piilota"
+msgid "The upload setting could not be saved. Try again."
+msgstr "Latausasetusta ei voitu tallentaa. Yritä uudelleen."
 
-msgid "Theme: Auto"
-msgstr "Teema: Automaattinen"
+msgid "Image preview"
+msgstr "Kuvan esikatselu"
 
-msgid "Theme: Light"
-msgstr "Teema: Vaalea"
-
-msgid "Theme: Dark"
-msgstr "Teema: Tumma"
+msgid "Preview picture"
+msgstr "Esikatsele kuvaa"

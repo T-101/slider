@@ -1,14 +1,15 @@
 <!DOCTYPE html>{% load static i18n django_analytics_tags %}
-<html lang="en">
+<html lang="en"{% block html_attributes %}{% endblock %}>
 <head>
     <meta charset="UTF-8">
-    <script src="{% static 'theme.js' %}"></script>
     {% block title %}
     <title>{{ settings.title }}</title>
     <meta property="og:title" content='{{ settings.title }}'/>
     {% endblock %}
     <meta property="og:description" content='{{ settings.description }}'/>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% block page_assets %}
+    <script src="{% static 'theme.js' %}"></script>
     <meta property="og:image" content="https://slider.didnot.win/static/slider512.webp"/>
     <link rel="icon" type="image/png" sizes="32x32" href="{% static 'slider32.png' %}">
     <link rel="icon" type="image/png" sizes="16x16" href="{% static 'slider16.png' %}">
@@ -23,11 +24,12 @@
           integrity="sha256-nKrJd6CvDCIpq9OX7uM0WJnEAg2ioaC3EcHMVD/jcZ0=" crossorigin="anonymous">
     {% endif %}
     <link rel="stylesheet" href="{% static 'styles.css' %}"/>
+    {% endblock %}
     {% block extrahead %}
     {% endblock %}
 </head>
 <body>
-
+{% block body %}
 <nav class="navbar navbar-custom navbar-expand-md navbar-dark bg-primary">
     <div class="container-fluid">
         <a class="navbar-brand" href="{% url 'slider:index' %}">{{ settings.title }}</a>
@@ -72,6 +74,7 @@
     {% block content %}
     {% endblock %}
 </div>
+{% endblock %}
 
 {% django_analytics_tags %}
 

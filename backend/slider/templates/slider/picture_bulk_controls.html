@@ -1,0 +1,21 @@
+{% load i18n %}
+<div data-picture-bulk class="mb-3" hidden>
+    <div class="d-flex justify-content-between align-items-center gap-2">
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-bulk-select>
+                {% translate "Select all" %}
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary invisible" data-bulk-clear>
+                {% translate "Deselect all" %}
+            </button>
+            <button type="button" class="btn btn-sm btn-primary invisible" data-bulk-action>
+                {% translate "Show selected" %}
+            </button>
+        </div>
+        <label class="picture-size-control flex-shrink-0 small">
+            {% translate "Card size" %}
+            <input type="range" class="form-range d-block" min="0" max="2" step="1" value="1"
+                   aria-valuetext="{% translate 'Medium' %}" data-picture-size>
+        </label>
+    </div>
+</div>

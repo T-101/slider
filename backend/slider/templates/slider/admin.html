@@ -1,10 +1,11 @@
 {% extends 'slider/base.html' %}
-{% load i18n %}
+{% load static i18n %}
 
 {% block title %}
 {% endblock %}
 
 {% block extrahead %}
+    <link rel="stylesheet" href="{% static 'slider/fontawesome.6.5.2.all.min.css' %}">
     <style>
         #uploadEnabledSwitch {
             scale: 2;
@@ -15,6 +16,112 @@
             font-size: 20px;
             padding-top: 3px;
         }
+
+        .picture-preview {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 4 / 3;
+            padding: 0;
+            border: 0;
+            background-color: var(--bs-tertiary-bg);
+            cursor: pointer;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        .picture-selection {
+            position: absolute;
+            top: 0.5rem;
+            left: calc(var(--bs-gutter-x) * 0.5 + 0.5rem);
+            z-index: 1;
+            display: grid;
+            place-items: center;
+            width: 2rem;
+            height: 2rem;
+            cursor: pointer;
+        }
+
+        .picture-selection::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            background-color: var(--bs-body-bg);
+            box-shadow: var(--bs-box-shadow-sm);
+            opacity: 0.7;
+        }
+
+        .picture-selection .picture-checkbox {
+            border-color: var(--bs-secondary);
+        }
+
+        .picture-grid-selecting > .col:not(:has(.picture-checkbox:checked)) > .card {
+            opacity: 0.8;
+        }
+
+        .picture-grid-selecting > .col > .card {
+            cursor: pointer;
+        }
+
+        .picture-size-control {
+            width: clamp(4rem, 18vw, 8rem);
+        }
+
+        @media (max-width: 575.98px) {
+            #pictureGrid[data-card-size="0"] .card-body {
+                flex-wrap: wrap;
+                gap: 0.25rem;
+                padding: 0.5rem;
+            }
+
+            #pictureGrid[data-card-size="0"] .card-body .text-truncate {
+                flex-basis: 100%;
+            }
+        }
+
+        .picture-preview img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .picture-preview .picture-backdrop {
+            object-fit: cover;
+            filter: blur(12px) brightness(0.55);
+            transform: scale(1.2);
+        }
+
+        #picturePreviewImage {
+            max-height: calc(100vh - 7rem);
+            max-height: calc(100dvh - 7rem);
+            object-fit: contain;
+        }
+
+        #picturePreviewAuthor {
+            position: absolute;
+            inset-inline: 0.5rem;
+            bottom: 0.75rem;
+            color: #fff;
+            font-weight: 600;
+            text-align: center;
+            overflow-wrap: anywhere;
+            -webkit-text-stroke: 2px #000;
+            paint-order: stroke fill;
+            pointer-events: none;
+        }
+
+        @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+            .picture-foreground {
+                transition: transform 200ms ease-in-out;
+            }
+
+            .picture-preview:hover .picture-foreground {
+                transform: scale(1.1);
+            }
+        }
     </style>
 {% endblock %}
 
@@ -23,108 +130,429 @@
     <div class="row mb-4">
         <div class="col">
             <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" role="switch" id="uploadEnabledSwitch">
+                <input class="form-check-input" type="checkbox" role="switch" id="uploadEnabledSwitch" autocomplete="off">
                 <label class="form-check-label" for="uploadEnabledSwitch" id="uploadEnabledLabel">
                     {% translate "Uploads enabled" %}</label>
             </div>
         </div>
     </div>
 
-    <div class="btn-group mb-3" role="group" aria-label="{% translate "Picture visibility" %}">
-        <input type="radio" class="btn-check" name="visibilityFilter" id="filterHidden" value="false" checked>
-        <label class="btn btn-outline-primary" for="filterHidden">{% translate "Hidden" %}</label>
-        <input type="radio" class="btn-check" name="visibilityFilter" id="filterVisible" value="true">
-        <label class="btn btn-outline-primary" for="filterVisible">{% translate "Visible" %}</label>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="btn-group" role="group" aria-label="{% translate 'Picture visibility' %}">
+            <input type="radio" class="btn-check" name="visibilityFilter" id="filterHidden" value="false" autocomplete="off" checked>
+            <label class="btn btn-outline-primary" for="filterHidden">{% translate "Hidden" %}</label>
+            <input type="radio" class="btn-check" name="visibilityFilter" id="filterVisible" value="true" autocomplete="off">
+            <label class="btn btn-outline-primary" for="filterVisible">{% translate "Visible" %}</label>
+        </div>
+        <div class="dropdown">
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" id="pictureSort"
+                    data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Sort pictures' %}"
+                    title="{% translate 'Sort pictures' %}">
+                <i class="fa-solid fa-sort" aria-hidden="true"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="pictureSort">
+                <li><button type="button" class="dropdown-item" data-picture-sort="author-asc" aria-pressed="false">
+                    <i class="fa-solid fa-arrow-down-a-z fa-fw me-2" aria-hidden="true"></i>{% translate "Author, A to Z" %}
+                </button></li>
+                <li><button type="button" class="dropdown-item" data-picture-sort="author-desc" aria-pressed="false">
+                    <i class="fa-solid fa-arrow-down-z-a fa-fw me-2" aria-hidden="true"></i>{% translate "Author, Z to A" %}
+                </button></li>
+                <li><button type="button" class="dropdown-item" data-picture-sort="time-asc" aria-pressed="false">
+                    <i class="fa-solid fa-arrow-down-1-9 fa-fw me-2" aria-hidden="true"></i>{% translate "Upload time, oldest first" %}
+                </button></li>
+                <li><button type="button" class="dropdown-item active" data-picture-sort="time-desc" aria-pressed="true">
+                    <i class="fa-solid fa-arrow-down-9-1 fa-fw me-2" aria-hidden="true"></i>{% translate "Upload time, newest first" %}
+                </button></li>
+            </ul>
+        </div>
     </div>
 
-    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 mb-4" id="pictureGrid"></div>
+    <p id="pictureError" class="alert alert-danger" role="alert" hidden></p>
+    {% include 'slider/picture_bulk_controls.html' %}
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 mb-3" id="pictureGrid"></div>
+    {% include 'slider/picture_bulk_controls.html' %}
     <p class="text-secondary d-none" id="pictureEmpty">{% translate "No pictures." %}</p>
 
-    <button type="button" class="btn btn-primary" id="liveToastBtn">Show live toast</button>
-
-    <div class="toast-container position-fixed bottom-0 start-0 p-3">
-        <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
-            <div class="toast-header">
-                <img src="..." class="rounded me-2" alt="...">
-                <strong class="me-auto">Bootstrap</strong>
-                <small>11 mins ago</small>
-                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-            </div>
-            <div class="toast-body">
-                Hello, world! This is a toast message.
+    <div class="modal fade" id="picturePreviewModal" tabindex="-1"
+         aria-labelledby="picturePreviewTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content bg-dark" data-bs-theme="dark">
+                <div class="modal-header border-0">
+                    <h2 class="visually-hidden" id="picturePreviewTitle">{% translate "Image preview" %}</h2>
+                    <button type="button" class="btn-close" aria-label="{% translate 'Close' %}"></button>
+                </div>
+                <div class="modal-body d-flex justify-content-center p-0">
+                    <figure class="position-relative mw-100 m-0">
+                        <img id="picturePreviewImage" class="img-fluid d-block" alt="">
+                        <figcaption id="picturePreviewAuthor" hidden></figcaption>
+                    </figure>
+                </div>
             </div>
         </div>
     </div>
 
+    <div class="toast-container position-fixed bottom-0 start-0 p-3" role="status" aria-live="polite" aria-atomic="true">
+        <div id="uploadStatusToast" class="toast">
+            <div class="toast-header">
+                <strong class="me-auto">{% translate "Uploads" %}</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="{% translate 'Close' %}"></button>
+            </div>
+            <div class="toast-body"></div>
+        </div>
+    </div>
+
     <script>
-        const toastTrigger = document.getElementById('liveToastBtn'),
-            toastLiveExample = document.getElementById('liveToast'),
-            uploadEnabledSwitch = document.getElementById("uploadEnabledSwitch")
+        {% translate "Image uploads are enabled." as uploadsEnabledMessage %}
+        {% translate "Image uploads are disabled." as uploadsDisabledMessage %}
+        {% translate "The upload setting could not be saved. Try again." as uploadErrorMessage %}
+        const uploadEnabledSwitch = document.getElementById("uploadEnabledSwitch"),
+            uploadStatusToast = document.getElementById("uploadStatusToast"),
+            uploadStatusMessage = uploadStatusToast.querySelector(".toast-body"),
+            uploadToast = bootstrap.Toast.getOrCreateInstance(uploadStatusToast)
+        let uploadsEnabled = {{ settings.uploads_enabled|yesno:'true,false' }}
+        uploadEnabledSwitch.checked = uploadsEnabled
 
-        uploadEnabledSwitch.checked = {{ settings.uploads_enabled|lower }}
-
-
-        const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample)
-        toastTrigger.addEventListener('click', () => {
-            toastBootstrap.show()
-        })
-
-        function postData(url, body) {
-            return fetch(url, {
-                method: "POST",
-                body: body,
-                credentials: "same-origin",
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-CSRFToken": "{{ csrf_token }}"
-                }
-            }).then(res => {return res.json()})
-        }
-
-        uploadEnabledSwitch.addEventListener("change", (e) => {
-            postData("{% url 'set_upload-list' %}", e.target.checked).then(j => {
-                uploadEnabledSwitch.checked = j.uploads_enabled
-            })
+        uploadEnabledSwitch.addEventListener("change", async () => {
+            uploadEnabledSwitch.disabled = true
+            try {
+                const response = await saveAdminChange("{% url 'set_upload-list' %}", "POST", uploadEnabledSwitch.checked)
+                if (!response.ok) throw new Error()
+                const result = await response.json()
+                if (typeof result.uploads_enabled !== "boolean") throw new Error()
+                uploadsEnabled = result.uploads_enabled
+                uploadStatusMessage.textContent = uploadsEnabled
+                    ? "{{ uploadsEnabledMessage|escapejs }}"
+                    : "{{ uploadsDisabledMessage|escapejs }}"
+            } catch {
+                uploadStatusMessage.textContent = "{{ uploadErrorMessage|escapejs }}"
+            } finally {
+                uploadEnabledSwitch.checked = uploadsEnabled
+                uploadEnabledSwitch.disabled = false
+                uploadToast.show()
+            }
         })
 
         {% translate "Show" as showLabel %}{% translate "Hide" as hideLabel %}
+        {% translate "Show selected" as showSelectedLabel %}{% translate "Hide selected" as hideSelectedLabel %}
+        {% translate "Select picture" as selectPictureLabel %}
+        {% translate "Preview picture" as previewPictureLabel %}
+        {% translate "Some pictures could not be updated. Try again." as visibilityErrorLabel %}
+        {% translate "Pictures could not be loaded. Try again." as loadErrorLabel %}
+        {% translate "Small" as smallSizeLabel %}
+        {% translate "Medium" as mediumSizeLabel %}
+        {% translate "Large" as largeSizeLabel %}
+        {% get_current_language as sortLanguage %}
         const pictureGrid = document.getElementById("pictureGrid"),
             pictureEmpty = document.getElementById("pictureEmpty"),
+            pictureError = document.getElementById("pictureError"),
+            picturePreviewElement = document.getElementById("picturePreviewModal"),
+            picturePreviewImage = document.getElementById("picturePreviewImage"),
+            picturePreviewAuthor = document.getElementById("picturePreviewAuthor"),
+            picturePreviewModal = bootstrap.Modal.getOrCreateInstance(picturePreviewElement),
+            visibilityFilters = document.querySelectorAll("input[name=visibilityFilter]"),
+            bulkControls = document.querySelectorAll("[data-picture-bulk]"),
+            sizeSliders = document.querySelectorAll("[data-picture-size]"),
+            sortOptions = document.querySelectorAll("[data-picture-sort]"),
+            authorOrder = new Intl.Collator("{{ sortLanguage|escapejs }}", {sensitivity: "base", numeric: true}),
+            reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)"),
             pictureListUrl = "{% url 'picture_visibility-list' %}",
             showLabel = "{{ showLabel|escapejs }}",
-            hideLabel = "{{ hideLabel|escapejs }}"
+            hideLabel = "{{ hideLabel|escapejs }}",
+            showSelectedLabel = "{{ showSelectedLabel|escapejs }}",
+            hideSelectedLabel = "{{ hideSelectedLabel|escapejs }}",
+            selectPictureLabel = "{{ selectPictureLabel|escapejs }}",
+            previewPictureLabel = "{{ previewPictureLabel|escapejs }}",
+            visibilityErrorLabel = "{{ visibilityErrorLabel|escapejs }}",
+            loadErrorLabel = "{{ loadErrorLabel|escapejs }}"
+        const cardSizes = [
+            {label: "{{ smallSizeLabel|escapejs }}", columns: ["row-cols-3", "row-cols-md-4", "row-cols-lg-6"]},
+            {label: "{{ mediumSizeLabel|escapejs }}", columns: ["row-cols-2", "row-cols-md-3", "row-cols-lg-4"]},
+            {label: "{{ largeSizeLabel|escapejs }}", columns: ["row-cols-1", "row-cols-md-2", "row-cols-lg-3"]},
+        ]
+        const cardSizeStorageKey = "slider-admin-card-size"
+        const sortStorageKey = "slider-admin-sort-order"
+        let currentCardSize = 1
+        let currentSort = "time-desc"
         let showingVisible = false
+        let updatingVisibility = false
+        let pictureRequest
+        let previewTrigger
 
-        function updateEmpty() {
-            pictureEmpty.classList.toggle("d-none", pictureGrid.children.length > 0)
+        picturePreviewElement.querySelector(".modal-content").addEventListener("click", () => {
+            picturePreviewModal.hide()
+        })
+        picturePreviewElement.addEventListener("hidden.bs.modal", () => {
+            picturePreviewImage.removeAttribute("src")
+            if (previewTrigger?.isConnected) previewTrigger.focus()
+            previewTrigger = undefined
+        })
+
+        function updateEmptyState(loading = false) {
+            const hasPictures = pictureGrid.children.length > 0
+            pictureEmpty.classList.toggle("d-none", hasPictures || loading)
+            bulkControls.forEach(controls => { controls.hidden = !hasPictures })
         }
 
-        function setVisibility(id, visible) {
-            return fetch(`${pictureListUrl}${id}/`, {
-                method: "PATCH",
-                body: JSON.stringify({visible: visible}),
+        function selectedPictures() {
+            return pictureGrid.querySelectorAll(".picture-checkbox:checked")
+        }
+
+        function updateSelection() {
+            const hasSelection = selectedPictures().length > 0
+            if (pictureGrid.classList.contains("picture-grid-selecting") !== hasSelection) {
+                pictureGrid.classList.toggle("picture-grid-selecting", hasSelection)
+                pictureGrid.querySelectorAll(".picture-preview").forEach(preview => {
+                    const id = preview.closest(".col").dataset.pictureId
+                    const label = hasSelection ? selectPictureLabel : previewPictureLabel
+                    preview.setAttribute("aria-label", `${label} ${id}`)
+                    preview.setAttribute("aria-haspopup", hasSelection ? "false" : "dialog")
+                })
+            }
+            bulkControls.forEach(controls => {
+                const action = controls.querySelector("[data-bulk-action]")
+                const clear = controls.querySelector("[data-bulk-clear]")
+                action.textContent = showingVisible ? hideSelectedLabel : showSelectedLabel
+                for (const button of [clear, action]) {
+                    button.classList.toggle("invisible", !hasSelection)
+                    button.disabled = !hasSelection || updatingVisibility
+                }
+                controls.querySelector("[data-bulk-select]").disabled = updatingVisibility
+            })
+        }
+
+        function setCardSize(size) {
+            const preset = cardSizes[size]
+            pictureGrid.classList.remove(...cardSizes[currentCardSize].columns)
+            pictureGrid.classList.add(...preset.columns)
+            pictureGrid.dataset.cardSize = size
+            currentCardSize = size
+
+            sizeSliders.forEach(slider => {
+                slider.value = size
+                slider.setAttribute("aria-valuetext", preset.label)
+            })
+        }
+
+        function setSort(sort) {
+            currentSort = sort
+            sortOptions.forEach(option => {
+                const active = option.dataset.pictureSort === sort
+                option.classList.toggle("active", active)
+                option.setAttribute("aria-pressed", active)
+            })
+        }
+
+        function restoreGridPreferences() {
+            try {
+                const savedSize = localStorage.getItem(cardSizeStorageKey)
+                const size = cardSizes.findIndex((_, index) => String(index) === savedSize)
+                if (size !== -1) setCardSize(size)
+
+                const savedSort = localStorage.getItem(sortStorageKey)
+                if ([...sortOptions].some(option => option.dataset.pictureSort === savedSort)) {
+                    setSort(savedSort)
+                }
+            } catch {
+                // Use the default grid preferences when storage is unavailable.
+            }
+        }
+
+        function saveGridPreference(key, value) {
+            try {
+                localStorage.setItem(key, value)
+            } catch {
+                // Keep the new setting for this page when storage is unavailable.
+            }
+        }
+
+        function orderPictureCards(cards) {
+            const [field, direction] = currentSort.split("-")
+            const multiplier = direction === "asc" ? 1 : -1
+            return cards.sort((left, right) => {
+                const byTime = Number(left.dataset.uploadedAt) - Number(right.dataset.uploadedAt)
+                const byId = Number(left.dataset.pictureId) - Number(right.dataset.pictureId)
+                if (field === "author") {
+                    const byAuthor = authorOrder.compare(left.dataset.author, right.dataset.author)
+                    return multiplier * byAuthor || -byTime || -byId
+                }
+                return multiplier * (byTime || byId)
+            })
+        }
+
+        function reorderPictures() {
+            const cards = orderPictureCards([...pictureGrid.children])
+            const startingPositions = new Map()
+            for (const card of cards) {
+                if (!reducedMotion.matches && typeof card.animate === "function") {
+                    startingPositions.set(card, card.getBoundingClientRect())
+                    card.getAnimations().forEach(animation => animation.cancel())
+                }
+            }
+            pictureGrid.append(...cards)
+
+            // Animate the difference between each card's old and new position.
+            const moves = [...startingPositions].map(([card, start]) => {
+                const end = card.getBoundingClientRect()
+                return {card, x: start.left - end.left, y: start.top - end.top}
+            })
+            for (const {card, x, y} of moves) {
+                if (x || y) {
+                    card.animate([{transform: `translate(${x}px, ${y}px)`}, {transform: "none"}], {
+                        duration: 500,
+                        easing: "cubic-bezier(0.83, 0, 0.17, 1)",
+                    })
+                }
+            }
+        }
+
+        function showPictureError(message = "") {
+            pictureError.textContent = message
+            pictureError.hidden = !message
+        }
+
+        function saveAdminChange(url, method, data) {
+            return fetch(url, {
+                method,
+                body: JSON.stringify(data),
                 credentials: "same-origin",
                 headers: {
                     "Content-Type": "application/json",
                     "X-CSRFToken": "{{ csrf_token }}"
                 }
+            })
+        }
+
+        async function applyVisibility(checkboxes) {
+            if (updatingVisibility || !checkboxes.length) return
+
+            const visible = !showingVisible
+            updatingVisibility = true
+            pictureGrid.inert = true
+            visibilityFilters.forEach(filter => { filter.disabled = true })
+            showPictureError()
+            updateSelection()
+
+            let failed = false
+            for (const checkbox of checkboxes) {
+                try {
+                    const response = await saveAdminChange(`${pictureListUrl}${checkbox.value}/`, "PATCH", {visible})
+                    if (response.ok) {
+                        checkbox.closest(".col").remove()
+                    } else {
+                        failed = true
+                    }
+                } catch {
+                    failed = true
+                }
+            }
+
+            updatingVisibility = false
+            pictureGrid.inert = false
+            visibilityFilters.forEach(filter => { filter.disabled = false })
+            updateSelection()
+            updateEmptyState()
+            if (failed) showPictureError(visibilityErrorLabel)
+        }
+
+        function enableCardSelection(card, preview, checkbox, image) {
+            let press
+            let longPressHandled = false
+
+            function cancelPress(event) {
+                if (press?.id !== event.pointerId) return
+                clearTimeout(press.timer)
+                press = undefined
+            }
+
+            card.addEventListener("pointerdown", event => {
+                if (!event.isPrimary || event.button !== 0 || updatingVisibility) return
+                longPressHandled = false
+                if (!preview.contains(event.target)) return
+
+                press = {
+                    id: event.pointerId,
+                    x: event.clientX,
+                    y: event.clientY,
+                    type: event.pointerType,
+                    timer: setTimeout(() => {
+                        if (!updatingVisibility && checkbox.isConnected) {
+                            longPressHandled = true
+                            checkbox.click()
+                        }
+                    }, 500),
+                }
+            })
+            card.addEventListener("click", event => {
+                const clickedPreview = preview.contains(event.target)
+                if (updatingVisibility || (!clickedPreview && event.target.closest("button"))) return
+                if (longPressHandled) {
+                    longPressHandled = false
+                    return
+                }
+                if (pictureGrid.classList.contains("picture-grid-selecting")) {
+                    checkbox.click()
+                } else if (clickedPreview) {
+                    previewTrigger = preview
+                    picturePreviewImage.src = image.src
+                    picturePreviewImage.alt = image.alt
+                    const author = image.alt.trim()
+                    picturePreviewAuthor.textContent = author
+                    picturePreviewAuthor.hidden = !author || author === "."
+                    picturePreviewModal.show(preview)
+                }
+            })
+            preview.addEventListener("pointermove", event => {
+                if (press?.id === event.pointerId &&
+                        Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) {
+                    cancelPress(event)
+                }
+            })
+            for (const eventName of ["pointerup", "pointercancel", "pointerleave"]) {
+                preview.addEventListener(eventName, cancelPress)
+            }
+            preview.addEventListener("contextmenu", event => {
+                if ((event.pointerType || press?.type) === "touch") event.preventDefault()
             })
         }
 
         function renderPicture(picture) {
             const col = document.createElement("div"),
                 card = document.createElement("div"),
+                preview = document.createElement("button"),
+                backdrop = document.createElement("img"),
                 img = document.createElement("img"),
+                selection = document.createElement("label"),
+                checkbox = document.createElement("input"),
                 body = document.createElement("div"),
                 author = document.createElement("span"),
                 button = document.createElement("button")
 
-            col.className = "col"
+            col.className = "col position-relative"
+            col.dataset.pictureId = picture.id
+            col.dataset.author = picture.author
+            col.dataset.uploadedAt = Date.parse(picture.created)
             card.className = "card h-100"
-            img.className = "card-img-top"
-            img.src = picture.url
-            img.alt = picture.author
+            preview.type = "button"
+            preview.className = "card-img-top picture-preview"
+            preview.setAttribute("aria-label", `${previewPictureLabel} ${picture.id}`)
+            preview.setAttribute("aria-haspopup", "dialog")
+            backdrop.className = "picture-backdrop"
+            backdrop.alt = ""
+            backdrop.draggable = false
+            backdrop.loading = "lazy"
+            backdrop.src = picture.url
+            img.className = "picture-foreground"
+            img.draggable = false
             img.loading = "lazy"
+            img.alt = picture.author
+            img.src = picture.url
+            selection.className = "picture-selection rounded"
+            checkbox.type = "checkbox"
+            checkbox.className = "form-check-input picture-checkbox m-0"
+            checkbox.value = picture.id
+            checkbox.setAttribute("aria-label", `${selectPictureLabel} ${picture.id}`)
+            checkbox.addEventListener("change", updateSelection)
+            enableCardSelection(card, preview, checkbox, img)
             body.className = "card-body d-flex justify-content-between align-items-center"
             author.className = "text-truncate me-2"
             author.textContent = picture.author
@@ -132,40 +560,88 @@
             button.className = picture.visible ? "btn btn-sm btn-outline-danger" : "btn btn-sm btn-success"
             button.textContent = picture.visible ? hideLabel : showLabel
 
-            button.addEventListener("click", () => {
-                button.disabled = true
-                setVisibility(picture.id, !picture.visible).then(res => {
-                    if (res.ok) {
-                        col.remove()
-                        updateEmpty()
-                    } else {
-                        button.disabled = false
-                    }
-                })
-            })
+            button.addEventListener("click", () => applyVisibility([checkbox]))
 
             body.append(author, button)
-            card.append(img, body)
-            col.append(card)
+            preview.append(backdrop, img)
+            selection.append(checkbox)
+            card.append(preview, body)
+            col.append(card, selection)
             return col
         }
 
-        function loadPictures() {
-            fetch(`${pictureListUrl}?visible=${showingVisible}`, {credentials: "same-origin"})
-                .then(res => res.json())
-                .then(pictures => {
-                    pictureGrid.replaceChildren(...pictures.map(renderPicture))
-                    updateEmpty()
+        async function loadPictures() {
+            pictureRequest?.abort()
+            const request = new AbortController()
+            pictureRequest = request
+            pictureGrid.replaceChildren()
+            updateEmptyState(true)
+            showPictureError()
+            updateSelection()
+
+            try {
+                const response = await fetch(`${pictureListUrl}?visible=${showingVisible}`, {
+                    credentials: "same-origin",
+                    signal: request.signal,
                 })
+                if (!response.ok) throw new Error()
+                const pictures = await response.json()
+                if (request.signal.aborted) return
+                pictureGrid.replaceChildren(...orderPictureCards(pictures.map(renderPicture)))
+                updateEmptyState()
+            } catch {
+                if (!request.signal.aborted) showPictureError(loadErrorLabel)
+            }
         }
 
-        document.querySelectorAll("input[name=visibilityFilter]").forEach(radio => {
+        bulkControls.forEach(controls => {
+            controls.querySelector("[data-bulk-select]").addEventListener("click", () => {
+                pictureGrid.querySelectorAll(".picture-checkbox").forEach(checkbox => { checkbox.checked = true })
+                updateSelection()
+            })
+            controls.querySelector("[data-bulk-action]").addEventListener("click", () => {
+                applyVisibility(selectedPictures())
+            })
+            controls.querySelector("[data-bulk-clear]").addEventListener("click", () => {
+                const checkboxes = selectedPictures()
+                checkboxes.forEach(checkbox => { checkbox.checked = false })
+                updateSelection()
+                checkboxes[0]?.focus()
+            })
+        })
+
+        sizeSliders.forEach(slider => {
+            slider.addEventListener("input", () => {
+                setCardSize(Number(slider.value))
+                saveGridPreference(cardSizeStorageKey, slider.value)
+            })
+        })
+
+        sortOptions.forEach(option => {
+            option.addEventListener("click", () => {
+                const sort = option.dataset.pictureSort
+                if (sort === currentSort) return
+                setSort(sort)
+                saveGridPreference(sortStorageKey, sort)
+                reorderPictures()
+            })
+        })
+
+        visibilityFilters.forEach(radio => {
             radio.addEventListener("change", (e) => {
                 showingVisible = e.target.value === "true"
                 loadPictures()
             })
         })
 
+        function syncVisibilityFilter() {
+            visibilityFilters.forEach(radio => { radio.checked = (radio.value === "true") === showingVisible })
+        }
+
+        syncVisibilityFilter()
+        window.addEventListener("pageshow", syncVisibilityFilter)
+        setCardSize(currentCardSize)
+        restoreGridPreferences()
         loadPictures()
 
     </script>

@@ -1,3 +1,5 @@
+from django.conf import settings
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView as DjangoLoginView
 from django.http import HttpResponseRedirect
 from django.urls import reverse_lazy
@@ -5,8 +7,6 @@ from django.utils import translation
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import check_for_language
 from django.views.generic import FormView, TemplateView, View
-from slider.mixins import LoginRequiredMixin
-from django.conf import settings
 
 from slider.forms import PictureForm
 from slider.models import Settings
@@ -35,12 +35,12 @@ class LoginView(DjangoLoginView):
 
 class AdminView(LoginRequiredMixin, TemplateView):
     template_name = "slider/admin.html"
+    login_url = reverse_lazy("slider:login")
+    redirect_field_name = "redirect_to"
 
 
 class SetLanguageView(View):
     def get(self, request, *args, **kwargs):
-        # Copied from django.views.i18n.set_language
-
         lang_code = kwargs.get("language")
 
         next_url = request.META.get('HTTP_REFERER')

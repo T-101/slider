@@ -6,7 +6,7 @@ from solo.models import SingletonModel
 
 from django.core.cache import cache
 from django.core.files.base import ContentFile
-from django.db import models, IntegrityError
+from django.db import models
 from django.db.models.signals import pre_delete
 from django.dispatch import receiver
 from django_extensions.db.models import TimeStampedModel
@@ -38,13 +38,14 @@ class Settings(SingletonModel):
 
     @classmethod
     def load(cls):
-        if cache.get(cls.__name__) is None:
-            try:
-                obj = cls.objects.create(title="Title", description="Description", default_visibility=False)
-            except IntegrityError:
-                obj = cls.objects.get()
-            obj.set_cache()
-        return cache.get(cls.__name__)
+        settings = cache.get(cls.__name__)
+        if settings is None:
+            settings, _ = cls.objects.get_or_create(
+                pk=cls.singleton_instance_id,
+                defaults={"title": "Title", "description": "Description", "default_visibility": False},
+            )
+            settings.set_cache()
+        return settings
 
     def __str__(self):
         return self.title

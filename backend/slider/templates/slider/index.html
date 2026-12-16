@@ -1,6 +1,7 @@
 {% extends 'slider/base.html' %}{% load static i18n %}
 
 {% block extrahead %}
+{% if settings.uploads_enabled %}
 {% if settings.offline %}
 <script src="{% static 'slider/dropzone.5.9.3.min.js' %}"></script>
 <link rel="stylesheet" href="{% static 'slider/dropzone.5.9.3.min.css' %}"/>
@@ -20,6 +21,7 @@
         color: #567;
     }
 </style>
+{% endif %}
 {% endblock %}
 
 {% block content %}
@@ -81,20 +83,20 @@
     <a href="https://github.com/T-101/slider">Github</a>
 </div>
 
+{% if settings.uploads_enabled %}
 <script>
-    const form = document.querySelector("form"),
+    const form = document.getElementById("dropzone"),
             uploadComplete = document.querySelector("#uploadComplete"),
             progressBar = document.querySelector("#total-progress"),
             author = document.querySelector("#id_author"),
             floatingInput = document.querySelector("#floatingInput")
 
     const myDropzone = new Dropzone(form, {
-        url: "{% url 'slider:index' %}",
         acceptedFiles: "image/*",
         disablePreviews: true
     })
 
-    myDropzone.on("addedfile", function (file) {
+    myDropzone.on("addedfile", () => {
         progressBar.style.width = "0%"
     })
 
@@ -113,6 +115,7 @@
         author.value = e.target.value
     })
 </script>
+{% endif %}
 
 {% endblock %}
 
