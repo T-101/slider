@@ -31,6 +31,12 @@ class Settings(SingletonModel):
         self.set_cache()
 
     @classmethod
+    def uploads_are_enabled(cls):
+        # Another worker may have changed the switch since this worker cached it.
+        settings = cls.objects.filter(pk=cls.singleton_instance_id).first()
+        return (settings or cls()).uploads_enabled
+
+    @classmethod
     def load(cls):
         if cache.get(cls.__name__) is None:
             try:

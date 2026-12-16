@@ -1,4 +1,5 @@
 from rest_framework import mixins, viewsets
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticatedOrReadOnly, IsAdminUser
 from rest_framework.response import Response
 
@@ -12,6 +13,19 @@ class PictureViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         return Picture.objects.filter(visible=True)
+
+    def create(self, request, *args, **kwargs):
+        self.check_uploads_enabled()
+        return super().create(request, *args, **kwargs)
+
+    def update(self, request, *args, **kwargs):
+        if "file" in request.data:
+            self.check_uploads_enabled()
+        return super().update(request, *args, **kwargs)
+
+    def check_uploads_enabled(self):
+        if not Settings.uploads_are_enabled():
+            raise PermissionDenied("Image uploads are disabled.")
 
 
 class PictureVisibilityViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, viewsets.GenericViewSet):
@@ -34,5 +48,5 @@ class UploadToggleViewSet(viewsets.ViewSet):
             return Response(status=400, data={"error": "Invalid request"})
         settings = Settings.load()
         settings.uploads_enabled = request.data
-        settings.save()
-        return Response(status=200, data={"uploads_enabled": Settings.load().uploads_enabled})
+        settings.save(update_fields=["uploads_enabled"])
+        return Response(status=200, data={"uploads_enabled": settings.uploads_enabled})
