@@ -1,8 +1,14 @@
 #!/bin/bash
 
+set -o pipefail
+
 DIRECTORY="/pictures"
 
-SCRIPT_DIR="$(pwd)"
+REPO_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)" || {
+  echo "slider.sh: Cannot resolve the repository directory" >&2
+  exit 1
+}
+cd -- "$REPO_DIR" || exit 1
 
 if [ ! -d "$DIRECTORY" ]; then
   mkdir -m 777 "$DIRECTORY"
@@ -15,11 +21,10 @@ until curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000 | grep -q "20
 done
 
 echo "slider.sh: Deleting old database, running database migrations and fixtures"
-cd "${SCRIPT_DIR}/.." || { echo "slider.sh: Error changing directory"; exit 1; }
 rm backend/db.sqlite3
 rm backend/media/*.*
 cp offline/slider_offline_initial.json backend
-docker compose exec app bash -c 'python manage.py migrate && python manage.py loaddata slider_offline_initial.json'
+docker compose -f docker-compose.yml -f compose.dev.yml exec -T app bash -c 'python manage.py migrate && python manage.py loaddata slider_offline_initial.json'
 rm backend/slider_offline_initial.json
 
 echo "slider.sh: Uploading pictures"

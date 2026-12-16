@@ -21,7 +21,7 @@ COPY --from=builder /install /usr/local
 
 COPY .bashrc /root/
 
-RUN apk add --no-cache nano bash htop gettext
+RUN apk add --no-cache nano bash htop gettext tzdata
 
-# Compile translations on container start (code is mounted at runtime), then run the given command
-ENTRYPOINT ["sh", "-c", "python manage.py compilemessages && exec \"$@\"", "--"]
+COPY deploy/app-start.sh /usr/local/bin/slider-start
+ENTRYPOINT ["sh", "/usr/local/bin/slider-start"]

@@ -1,0 +1,11 @@
+services:
+  app:
+    environment:
+      DEBUG: "True"
+      SHOW_DEBUG_TOOLBAR: "True"
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000", "--nostatic"]
+  caddy:
+    environment:
+      SLIDER_DEV: "1"
+    ports:
+      - "127.0.0.1:${PORT:-8000}:80"

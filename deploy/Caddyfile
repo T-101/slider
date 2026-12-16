@@ -1,0 +1,19 @@
+{$SLIDER_ADDRESS} {
+	header X-Content-Type-Options nosniff
+
+	handle_path /static/* {
+		root * /srv/static
+		file_server
+	}
+
+	handle_path /media/* {
+		root * /srv/media
+		file_server
+	}
+
+	handle {
+		reverse_proxy app:8000 {
+			header_up X-Forwarded-Proto {$SLIDER_SCHEME}
+		}
+	}
+}

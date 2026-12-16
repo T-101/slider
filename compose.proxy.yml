@@ -1,0 +1,6 @@
+services:
+  caddy:
+    environment:
+      SLIDER_PROXY: "1"
+    ports:
+      - "127.0.0.1:${PORT:-8000}:80"

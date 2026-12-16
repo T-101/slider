@@ -31,8 +31,18 @@ SECRET_KEY = env('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env.bool('DEBUG')
 
-ALLOWED_HOSTS = env.list('ALLOWED_HOSTS')
-CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS')
+SLIDER_HOST = env.str('SLIDER_HOST', '')
+if SLIDER_HOST:
+    ALLOWED_HOSTS = [SLIDER_HOST.split(':', 1)[0]]
+    if DEBUG and ALLOWED_HOSTS[0] in ('localhost', '127.0.0.1'):
+        ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+    CSRF_TRUSTED_ORIGINS = []
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = not DEBUG
+    CSRF_COOKIE_SECURE = not DEBUG
+else:
+    ALLOWED_HOSTS = env.list('ALLOWED_HOSTS')
+    CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS')
 
 
 # Display Django Debug Toolbar in docker

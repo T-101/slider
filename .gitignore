@@ -8,3 +8,5 @@ media/
 backend/static/
 
 docker-compose.override.yml
+
+backend/.slider-secret

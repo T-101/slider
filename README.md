@@ -1,17 +1,72 @@
 # Slider
-Web app for image uploads and a slideshow
-***
-Deployment:
-1. Create `.env` files in project root directory and change settings where needed. There are examples provided.
-2. `docker compose build`
-3. Uncomment preferred command in `docker-compose.yml`
-4. `docker compose up` and surf to localhost:8000
 
-It's a Django, so always helpful to run the usual commands to apply database migrations and create a superuser.
-1. `docker compose run --rm app bash`
-2. `python manage.py migrate`
-3. `python manage.py createsuperuser`
+Slider accepts image uploads at `/` and displays approved pictures at
+`/slider/`. Caddy serves `/static/` and `/media/` in every Compose mode and
+forwards Django requests to the app container.
 
-Translations (`.mo` files) are not committed. The Docker image compiles them on container startup; to do it manually, run `python manage.py compilemessages`.
+## Configure
 
-Upload view is at localhost:8000 and slideshow is at localhost:8000/slider/
+Copy `.env-example` to `.env`. Set `HOSTNAME` without a scheme or path. Use
+`localhost` or `127.0.0.1` for local development and a public DNS name
+without a port for production. If your shell exports `HOSTNAME`, unset it
+before using Compose so the value in `.env` takes effect. `.env-example` has examples for a few more optional settings
+
+Choose one of the following Compose commands. Use the same file pair for
+subsequent commands such as `logs`, `exec`, and `down`.
+
+### Local development
+
+```sh
+docker compose -f docker-compose.yml -f compose.dev.yml up --build -d
+```
+
+Open `http://localhost:8000` or `http://127.0.0.1:8000`. The port is bound to
+loopback. Django reloads Python changes and enables the debug toolbar. After
+editing a static asset, run `python manage.py collectstatic --noinput` in the
+app container or restart it.
+
+### Production with Caddy certificates
+
+Set `HOSTNAME` to your public DNS name and leave `TRUST_PROXY` unset or set it
+to `0`. Point the DNS record at the server and allow inbound TCP ports 80 and
+443. Caddy obtains and renews the certificate and redirects HTTP to HTTPS.
+
+```sh
+docker compose -f docker-compose.yml -f compose.prod.yml up --build -d
+```
+
+### Production behind a reverse proxy
+
+Set `HOSTNAME` to the public DNS name and `TRUST_PROXY=1`. Run the upstream
+proxy on the Docker host and send HTTPS traffic to `http://127.0.0.1:8000`,
+preserving the public `Host` header. The upstream proxy manages certificates
+and redirects public HTTP to HTTPS. Caddy listens on loopback and tells Django
+the original request scheme is HTTPS. Keep this backend port private.
+
+```sh
+docker compose -f docker-compose.yml -f compose.proxy.yml up --build -d
+```
+
+Production runs Gunicorn with Django debug disabled in both modes.
+
+## Data and administration
+
+The app applies migrations, compiles translations, and collects static files
+on startup. The existing SQLite database and uploads stay in
+`backend/db.sqlite3` and `backend/media/` by default. Static files and Caddy
+certificate data live in named volumes. Caddy mounts media read-only and
+serves files by URL. The slideshow's visibility flag controls listing pictures
+in the gallery.
+
+The app generates a Django signing key in `backend/.slider-secret` on first
+startup. Keep this file private and persistent. An existing `SECRET_KEY` in
+`.env` takes precedence so upgrades can keep their existing signing key.
+
+To create a superuser, run the following command using your mode's Compose
+file in place of `compose.dev.yml` if applicable.
+
+```sh
+docker compose -f docker-compose.yml -f compose.dev.yml exec app python manage.py createsuperuser
+```
+
+Sign in at `/login/` to moderate pictures or use Django admin at `/djadmin/`.

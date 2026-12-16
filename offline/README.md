@@ -17,5 +17,5 @@ After some testing, I've found out that you need a Raspberry Pi 5 or similar to 
    - Run `sudo systemctl restart slider.service` to restart the service
 6. Make slider.sh executable: `sudo chmod +x slider.sh`
 7. Add pictures to /pictures
-8. Start slider container: `docker compose up -d`
+8. Start slider container: `docker compose -f docker-compose.yml -f compose.dev.yml up --build -d`
 9. Done! Slider will start automatically on boot and show all pictures in the /pictures folder in alphabetical order

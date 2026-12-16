@@ -2,13 +2,45 @@ name: slider
 
 services:
   app:
-    env_file:
-      - .env
     build: .
-    # command: bash -c "python manage.py makemigrations && python manage.py migrate && python manage.py runserver 0.0.0.0:${CONTAINER_PORT}"
-    # command: bash -c "gunicorn config.wsgi -w ${UWSGI_WORKERS} -b 0.0.0.0:${CONTAINER_PORT}"
+    environment:
+      SLIDER_HOST: ${HOSTNAME:-localhost}
+      SECRET_KEY: ${SECRET_KEY:-}
+      DEBUG: "False"
+      SHOW_DEBUG_TOOLBAR: "False"
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/db.sqlite3}
+      TZ: ${TZ:-UTC}
+      STATIC_ROOT: /srv/static
+      STATIC_URL: /static/
+      MEDIA_ROOT: /app/media
+      MEDIA_URL: /media/
+      ANALYTICS_PROVIDER: ${ANALYTICS_PROVIDER:-}
+      ANALYTICS_DOMAIN_ID: ${ANALYTICS_DOMAIN_ID:-}
+      ANALYTICS_SCRIPT_URL: ${ANALYTICS_SCRIPT_URL:-}
     volumes:
       - ./backend:/app
-    ports:
-      - "${CONTAINER_PORT}:${CONTAINER_PORT}"
+      - static:/srv/static
+    command: ["gunicorn", "config.wsgi", "-w", "${UWSGI_WORKERS:-1}", "--bind", "0.0.0.0:8000"]
     restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      SLIDER_HOST: ${HOSTNAME:-localhost}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+    command: ["/bin/sh", "/etc/caddy/start.sh"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./deploy/caddy-start.sh:/etc/caddy/start.sh:ro
+      - ./backend/media:/srv/media:ro
+      - static:/srv/static:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  static:
+  caddy-data:
+  caddy-config:
