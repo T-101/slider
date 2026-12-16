@@ -13,15 +13,13 @@
     <link rel="icon" type="image/png" sizes="16x16" href="{% static 'slider16.png' %}">
     <link rel="manifest" href="{% static 'site.webmanifest' %}">
     {% if settings.offline %}
-    <script src="{% static 'slider/bootstrap.5.3.3.bundle.min.js' %}"></script>
-    <link rel="stylesheet" href="{% static 'slider/bootstrap.5.3.3.min.css' %}"/>
+    <script src="{% static 'slider/bootstrap.5.3.9.bundle.min.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'slider/bootstrap.5.3.9.min.css' %}"/>
     {% else %}
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"
-            integrity="sha512-7Pi/otdlbbCR+LnW+F7PwFcSDJOuUJB3OxtEHbg4vSMvzvJjde4Po1v4BR9Gdc9aXNUNFVUY+SK51wWT8WF0Gg=="
-            crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css"
-          integrity="sha512-jnSuA4Ss2PkkikSOLtYs8BlYIeeIK1h99ty4YfvRPAlzr377vr3CXDb7sb7eEEBYjDtcYj+AjBH3FLv5uSJuXg=="
-          crossorigin="anonymous" referrerpolicy="no-referrer"/>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+            integrity="sha256-StKtMKffH6CmFcTP6xrv++kgGajf8CYsmUZKy9Vtylw=" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+          integrity="sha256-nKrJd6CvDCIpq9OX7uM0WJnEAg2ioaC3EcHMVD/jcZ0=" crossorigin="anonymous">
     {% endif %}
     <link rel="stylesheet" href="{% static 'styles.css' %}"/>
     {% block extrahead %}
