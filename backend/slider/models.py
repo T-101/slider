@@ -1,7 +1,7 @@
 import os
 from io import BytesIO
 
-from PIL import Image, ImageOps
+from PIL import ExifTags, Image, ImageOps, ImageSequence
 from solo.models import SingletonModel
 
 from django.core.cache import cache
@@ -56,23 +56,42 @@ class Picture(TimeStampedModel):
     visible = models.BooleanField(default=True)
 
     def save(self, *args, **kwargs):
-        if self.file:
-            img = Image.open(self.file)
-            # Convert the image to WebP format
-            if img.format != 'WEBP':
-                buffer = BytesIO()
-                img = ImageOps.exif_transpose(img)
-                img.save(buffer, format='WEBP')
-                self.file.save(
-                    f"{os.path.splitext(self.file.name)[0]}.webp",
-                    ContentFile(buffer.getvalue()),
-                    save=False
-                )
+        if self.file and not self.file._committed:
+            self.normalize_upload()
 
         if not Settings.load().default_visibility and not self.pk:
             self.visible = False
 
         super().save(*args, **kwargs)
+
+    def normalize_upload(self):
+        filename = self.file.name
+        with Image.open(self.file) as image, BytesIO() as buffer:
+            is_webp = image.format == "WEBP"
+            options = {"lossless": is_webp, "exif": b"", "xmp": b"", "icc_profile": None}
+            if not is_webp:
+                filename = f"{os.path.splitext(filename)[0]}.webp"
+
+            if is_webp and image.is_animated:
+                options.update(save_all=True, loop=image.info["loop"], duration=[])
+                orientation = image.getexif().get(ExifTags.Base.Orientation, 1)
+                frames = []
+                for frame in ImageSequence.Iterator(image):
+                    frame.load()
+                    options["duration"].append(frame.info["duration"])
+                    if 2 <= orientation <= 8:
+                        frames.append(ImageOps.exif_transpose(frame))
+                if frames:
+                    image_to_save = frames[0]
+                    options["append_images"] = frames[1:]
+                else:
+                    image.seek(0)
+                    image_to_save = image
+            else:
+                image_to_save = ImageOps.exif_transpose(image)
+
+            image_to_save.save(buffer, format="WEBP", **options)
+            self.file = ContentFile(buffer.getvalue(), name=filename)
 
 
 @receiver(pre_delete, sender=Picture)
