@@ -7,7 +7,11 @@ from .models import Picture, Settings
 
 @admin.register(Settings)
 class SettingsAdmin(SingletonModelAdmin):
-    list_display = ['id', 'title', 'default_visibility']
+    list_display = ['id', 'title', 'layout', 'default_visibility']
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = super().get_readonly_fields(request, obj)
+        return fields if request.user.is_superuser else (*fields, 'layout')
 
 
 @admin.register(Picture)

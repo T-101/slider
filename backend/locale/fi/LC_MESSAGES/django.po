@@ -188,3 +188,6 @@ msgstr "Kuvan esikatselu"
 
 msgid "Preview picture"
 msgstr "Esikatsele kuvaa"
+
+msgid "Upload photos"
+msgstr "Lataa kuvia"

@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
@@ -222,6 +223,59 @@ class PictureAdminTests(SimpleTestCase):
             picture_admin.image_preview(Picture(file="preview.webp")),
             '<img src="/media/preview.webp" width="100">',
         )
+
+
+class SiteLayoutTests(TestCase):
+    def setUp(self):
+        self.addCleanup(Settings.clear_cache)
+        self.site = Settings.load()
+        self.settings_url = reverse("admin:slider_settings_change", args=[self.site.pk])
+
+    def test_existing_design_is_the_default(self):
+        self.assertEqual(self.site.layout, Settings.Layout.V0)
+        self.assertNotContains(self.client.get(reverse("slider:index")), '<body class="layout-snazzy">')
+        self.assertNotContains(self.client.get(reverse("slider:slider")), 'class="reveal snazzy-slideshow"')
+
+    def test_superuser_can_switch_layouts_through_django_admin(self):
+        self.client.force_login(get_user_model().objects.create_superuser(username="owner"))
+        form = self.client.get(self.settings_url)
+        self.assertContains(form, "Slider v0")
+        self.assertContains(form, "Slider: Snazzy")
+
+        response = self.client.post(self.settings_url, {
+            "title": "Event gallery", "description": "A night to remember",
+            "layout": Settings.Layout.SNAZZY, "uploads_enabled": "on",
+        })
+        self.assertEqual(response.status_code, 302)
+        self.site.set_cache()  # Simulate a worker holding the previous layout.
+
+        upload = self.client.get(reverse("slider:index"))
+        self.assertContains(upload, "snazzy-upload-intro")
+        self.assertContains(upload, "Event gallery")
+        self.assertContains(upload, "slider/layouts/snazzy.css")
+        self.assertContains(upload, 'id="dropzone"')
+        self.assertRegex(upload.content.decode(), r"(?s)<blockquote>.*?A night to remember.*?</blockquote>")
+        self.assertContains(upload, "fa-brands fa-github")
+        self.assertNotContains(upload, f'href="{reverse("slider:slider")}"')
+        self.assertContains(self.client.get(reverse("slider:slider")), "snazzy-slideshow-title")
+
+        response = self.client.post(self.settings_url, {"title": "Event gallery", "layout": Settings.Layout.V0})
+        self.assertEqual(response.status_code, 302)
+        self.site.refresh_from_db()
+        self.assertEqual(self.site.layout, Settings.Layout.V0)
+        self.assertNotContains(self.client.get(reverse("slider:index")), '<body class="layout-snazzy">')
+
+    def test_staff_with_settings_permission_cannot_change_layout(self):
+        staff = get_user_model().objects.create_user(username="editor", is_staff=True)
+        staff.user_permissions.add(Permission.objects.get(content_type__app_label="slider", codename="change_settings"))
+        self.client.force_login(staff)
+
+        response = self.client.post(self.settings_url, {"title": "Edited title", "layout": Settings.Layout.SNAZZY})
+
+        self.assertEqual(response.status_code, 302)
+        self.site.refresh_from_db()
+        self.assertEqual(self.site.title, "Edited title")
+        self.assertEqual(self.site.layout, Settings.Layout.V0)
 
 
 class PictureStorageTests(TestCase):

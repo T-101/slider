@@ -1,0 +1,185 @@
+.layout-snazzy {
+    --snazzy-accent: #5738cb;
+    --snazzy-surface: #fff;
+    --snazzy-edge: #dfd6f6;
+    --snazzy-shadow: #2e195a1a;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 82% 4%, #dcd0ff 0, transparent 40%),
+        radial-gradient(ellipse at 5% 90%, #f9dce6 0, transparent 38%), #f8f6ff;
+}
+
+[data-bs-theme="dark"] .layout-snazzy {
+    --snazzy-accent: #c3adff;
+    --snazzy-surface: #211a32;
+    --snazzy-edge: #45365e;
+    --snazzy-shadow: #08051061;
+    background: radial-gradient(ellipse at 82% 4%, #352457 0, transparent 45%),
+        radial-gradient(ellipse at 5% 90%, #301830 0, transparent 40%), #14101f;
+}
+
+.layout-snazzy .navbar {
+    margin: 0.75rem auto 0;
+    width: calc(100% - 1.5rem);
+    max-width: 1320px;
+    padding: 0.6rem 0.65rem;
+    border: 1px solid #ffffff24;
+    border-radius: 1.125rem;
+    background: linear-gradient(110deg, #21143b, #392367);
+    box-shadow: 0 0.5rem 1.5rem var(--snazzy-shadow);
+}
+
+.layout-snazzy .navbar-brand {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 750;
+    letter-spacing: -0.035em;
+}
+
+.layout-snazzy .navbar-brand::before {
+    display: inline-block;
+    width: 0.68rem;
+    height: 0.68rem;
+    margin-inline-end: 0.58rem;
+    border-radius: 0.2rem;
+    background: #d3baff;
+    transform: rotate(45deg);
+    content: "";
+}
+
+.snazzy-upload {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5rem);
+    max-width: 70rem;
+    margin: clamp(2rem, 7vw, 7rem) auto 0;
+    padding-bottom: 4rem;
+}
+
+@media (min-width: 768px) {
+    .snazzy-upload {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        align-items: start;
+    }
+}
+
+.snazzy-upload-intro h1 {
+    margin-bottom: 1.25rem;
+    font-size: clamp(2.5rem, 6vw, 5.5rem);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.065em;
+    overflow-wrap: anywhere;
+}
+
+.snazzy-upload-intro blockquote {
+    max-width: 37ch;
+    margin: 0;
+    padding-inline-start: 1rem;
+    border-inline-start: 0.2rem solid var(--snazzy-accent);
+    color: var(--bs-secondary-color);
+    font-size: clamp(1.05rem, 2vw, 1.25rem);
+    font-style: italic;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.snazzy-dropzone {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+}
+
+.snazzy-dropzone.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+}
+
+.snazzy-dropzone-content {
+    min-height: 0;
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .snazzy-dropzone {
+        transition: grid-template-rows 300ms ease-in-out, opacity 240ms ease-in-out, visibility 0s 300ms;
+    }
+
+    .snazzy-dropzone.is-open {
+        transition-delay: 0s;
+    }
+}
+
+.snazzy-upload-card {
+    min-width: 0;
+    padding: clamp(1.15rem, 4vw, 2.5rem);
+    border: 1px solid var(--snazzy-edge);
+    border-top: 0.3rem solid var(--snazzy-accent);
+    border-radius: 1.5rem;
+    background: var(--snazzy-surface);
+    box-shadow: 0 1.25rem 3.5rem var(--snazzy-shadow);
+}
+
+.snazzy-upload-card h2 {
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+}
+
+.snazzy-upload-card #dropzone {
+    margin-bottom: 1rem;
+    padding: clamp(1rem, 4vw, 2rem);
+    border: 2px dashed var(--snazzy-accent);
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--snazzy-accent) 7%, transparent);
+    cursor: pointer;
+}
+
+.snazzy-upload-card .dz-message {
+    color: var(--bs-body-color);
+}
+
+.snazzy-upload-card .progress-bar {
+    background-color: var(--snazzy-accent);
+    color: var(--snazzy-surface);
+}
+
+.layout-snazzy .upload-github {
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--snazzy-edge);
+    border-radius: 999px;
+    background: var(--snazzy-surface);
+    color: var(--snazzy-accent);
+    box-shadow: 0 0.25rem 1rem var(--snazzy-shadow);
+}
+
+.snazzy-slideshow {
+    --r-link-color: #c3adff;
+    background: radial-gradient(ellipse at 0% 0%, #312251 0, transparent 48%),
+        radial-gradient(ellipse at 100% 100%, #2e1832 0, transparent 50%), #120f19;
+}
+
+.snazzy-slideshow-title,
+.snazzy-slideshow .slide-credit {
+    display: inline-block;
+    padding: 0.38em 0.85em;
+    border: 1px solid #e0cbff59;
+    border-radius: 999px;
+    background: #1c1429ed;
+    color: #f7efff;
+    font: 600 1rem/1.35 system-ui, sans-serif;
+    overflow-wrap: anywhere;
+}
+
+.snazzy-slideshow-title {
+    position: fixed;
+    inset-block-start: 1rem;
+    inset-inline-start: 1rem;
+    z-index: 2;
+    max-width: calc(100% - 2rem);
+    pointer-events: none;
+}

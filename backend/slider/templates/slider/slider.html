@@ -3,15 +3,10 @@
 {% block html_attributes %} data-bs-theme="dark"{% endblock %}
 {% block page_assets %}
     {% if settings.offline %}
-    <link rel="stylesheet" href="{% static 'slider/fontawesome.6.5.2.all.min.css' %}">
     <script src="{% static 'slider/reveal.5.0.2.min.js' %}"></script>
     <link rel="stylesheet" href="{% static 'slider/reveal.5.0.2.min.css' %}">
     <link rel="stylesheet" href="{% static 'slider/reveal.theme.5.0.2.blood.min.css' %}">
     {% else %}
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/fontawesome.min.css"
-          integrity="sha256-E3sc886pqK23iENDqaXd3fQoD1kVP3TceC+3978NBRk=" crossorigin="anonymous">
-
     <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.0.2/dist/reveal.js"
             integrity="sha256-U/9T5vEIiTn7jbRsk8x+4Y2ZS5EK96rpHj4EQS89XT8=" crossorigin="anonymous"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.0.2/dist/reveal.css"
@@ -45,7 +40,8 @@
 {% endblock %}
 
 {% block body %}
-<div class="reveal">
+{% if settings.layout == 'snazzy' %}<div class="snazzy-slideshow-title">{{ settings.title }}</div>{% endif %}
+<div class="reveal{% if settings.layout == 'snazzy' %} snazzy-slideshow{% endif %}">
     <div id="slides" class="slides">
     </div>
 </div>
@@ -69,13 +65,16 @@
             const section = document.createElement("section")
             section.dataset.background = picture.url
             section.dataset.backgroundSize = "contain"
-            section.dataset.backgroundColor = "#123"
+            {% if settings.layout != 'snazzy' %}section.dataset.backgroundColor = "#123"{% endif %}
             section.dataset.transition = "fade"
             section.dataset.transitionSpeed = "slow"
             if (picture.author !== ".") {
                 const icon = document.createElement("i")
                 icon.className = "fa-solid fa-camera"
-                section.append(icon, picture.author)
+                const credit = document.createElement("span")
+                credit.className = "slide-credit"
+                credit.append(icon, picture.author)
+                section.append(credit)
             }
             newSlides.append(section)
         }

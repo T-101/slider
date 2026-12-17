@@ -13,11 +13,16 @@ from django_extensions.db.models import TimeStampedModel
 
 
 class Settings(SingletonModel):
+    class Layout(models.TextChoices):
+        V0 = "v0", "Slider v0"
+        SNAZZY = "snazzy", "Slider: Snazzy"
+
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True, null=True)
     default_visibility = models.BooleanField(default=True)
     uploads_enabled = models.BooleanField(default=True)
     offline = models.BooleanField(default=False)
+    layout = models.CharField(max_length=16, choices=Layout.choices, default=Layout.V0)
 
     def set_cache(self):
         cache.set(self.__class__.__name__, self)
